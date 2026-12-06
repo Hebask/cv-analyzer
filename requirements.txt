@@ -38,7 +38,7 @@ idna==3.20
     #   httpx
 jiter==0.19.0
     # via openai
-openai==2.54.0
+openai==3.63.0
     # via cv-analyzer
 opentelemetry-api==1.45.3
     # via fastapi

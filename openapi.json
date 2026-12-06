@@ -1,0 +1,780 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CV Analyzer API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/live": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Live",
+        "operationId": "live_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Live Live Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "MongoDB is unavailable"
+          }
+        }
+      }
+    },
+    "/cv/upload": {
+      "post": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Upload Cv",
+        "operationId": "upload_cv_cv_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_cv_cv_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/cv/analyze": {
+      "post": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Analyze Cv",
+        "operationId": "analyze_cv_cv_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalysisMeta": {
+        "properties": {
+          "requirements_version": {
+            "type": "string",
+            "title": "Requirements Version"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "analysis_timestamp_utc": {
+            "type": "string",
+            "title": "Analysis Timestamp Utc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requirements_version",
+          "model",
+          "analysis_timestamp_utc"
+        ],
+        "title": "AnalysisMeta"
+      },
+      "AnalyzeRequest": {
+        "properties": {
+          "cv_id": {
+            "type": "string",
+            "title": "Cv Id"
+          },
+          "requirements": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cv_id"
+        ],
+        "title": "AnalyzeRequest"
+      },
+      "AnalyzeResponse": {
+        "properties": {
+          "analysis_id": {
+            "type": "string",
+            "title": "Analysis Id"
+          },
+          "cv_id": {
+            "type": "string",
+            "title": "Cv Id"
+          },
+          "overall_score": {
+            "type": "integer",
+            "title": "Overall Score"
+          },
+          "analysis": {
+            "$ref": "#/components/schemas/CVAnalysis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysis_id",
+          "cv_id",
+          "overall_score",
+          "analysis"
+        ],
+        "title": "AnalyzeResponse"
+      },
+      "Body_upload_cv_cv_upload_post": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "User Id"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "file"
+        ],
+        "title": "Body_upload_cv_cv_upload_post"
+      },
+      "CVAnalysis": {
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "skills": {
+            "$ref": "#/components/schemas/Skills"
+          },
+          "experience": {
+            "items": {
+              "$ref": "#/components/schemas/Experience"
+            },
+            "type": "array",
+            "title": "Experience"
+          },
+          "education": {
+            "items": {
+              "$ref": "#/components/schemas/Education"
+            },
+            "type": "array",
+            "title": "Education"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            },
+            "type": "array",
+            "title": "Projects"
+          },
+          "certifications": {
+            "items": {
+              "$ref": "#/components/schemas/Certification"
+            },
+            "type": "array",
+            "title": "Certifications"
+          },
+          "scoring": {
+            "$ref": "#/components/schemas/Scoring"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/AnalysisMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidate",
+          "summary",
+          "skills",
+          "experience",
+          "education",
+          "projects",
+          "certifications",
+          "scoring",
+          "meta"
+        ],
+        "title": "CVAnalysis"
+      },
+      "Candidate": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "links": {
+            "$ref": "#/components/schemas/CandidateLinks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "full_name",
+          "email",
+          "phone",
+          "location",
+          "links"
+        ],
+        "title": "Candidate"
+      },
+      "CandidateLinks": {
+        "properties": {
+          "linkedin": {
+            "type": "string",
+            "title": "Linkedin"
+          },
+          "github": {
+            "type": "string",
+            "title": "Github"
+          },
+          "portfolio": {
+            "type": "string",
+            "title": "Portfolio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "linkedin",
+          "github",
+          "portfolio"
+        ],
+        "title": "CandidateLinks"
+      },
+      "Certification": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "expires": {
+            "type": "string",
+            "title": "Expires"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "issuer",
+          "date",
+          "expires"
+        ],
+        "title": "Certification"
+      },
+      "DimensionScores": {
+        "properties": {
+          "relevance_to_role": {
+            "type": "integer",
+            "title": "Relevance To Role"
+          },
+          "skills_match": {
+            "type": "integer",
+            "title": "Skills Match"
+          },
+          "experience_strength": {
+            "type": "integer",
+            "title": "Experience Strength"
+          },
+          "education_fit": {
+            "type": "integer",
+            "title": "Education Fit"
+          },
+          "clarity_and_structure": {
+            "type": "integer",
+            "title": "Clarity And Structure"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "relevance_to_role",
+          "skills_match",
+          "experience_strength",
+          "education_fit",
+          "clarity_and_structure"
+        ],
+        "title": "DimensionScores"
+      },
+      "Education": {
+        "properties": {
+          "institution": {
+            "type": "string",
+            "title": "Institution"
+          },
+          "degree": {
+            "type": "string",
+            "title": "Degree"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "start_date": {
+            "type": "string",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "title": "End Date"
+          },
+          "gpa": {
+            "type": "string",
+            "title": "Gpa"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "institution",
+          "degree",
+          "field",
+          "start_date",
+          "end_date",
+          "gpa",
+          "notes"
+        ],
+        "title": "Education"
+      },
+      "Experience": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "start_date": {
+            "type": "string",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "title": "End Date"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Highlights"
+          },
+          "keywords_found": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords Found"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "company",
+          "title",
+          "start_date",
+          "end_date",
+          "location",
+          "highlights",
+          "keywords_found"
+        ],
+        "title": "Experience"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Project": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "tech_stack": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tech Stack"
+          },
+          "impact": {
+            "type": "string",
+            "title": "Impact"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "tech_stack",
+          "impact",
+          "link"
+        ],
+        "title": "Project"
+      },
+      "Scoring": {
+        "properties": {
+          "overall_score": {
+            "type": "integer",
+            "title": "Overall Score"
+          },
+          "dimension_scores": {
+            "$ref": "#/components/schemas/DimensionScores"
+          },
+          "missing_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Keywords"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "recommendations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "overall_score",
+          "dimension_scores",
+          "missing_keywords",
+          "strengths",
+          "gaps",
+          "recommendations"
+        ],
+        "title": "Scoring"
+      },
+      "Skills": {
+        "properties": {
+          "hard_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hard Skills"
+          },
+          "soft_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Soft Skills"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tools"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hard_skills",
+          "soft_skills",
+          "tools",
+          "languages"
+        ],
+        "title": "Skills"
+      },
+      "Summary": {
+        "properties": {
+          "headline": {
+            "type": "string",
+            "title": "Headline"
+          },
+          "years_experience": {
+            "type": "integer",
+            "title": "Years Experience"
+          },
+          "current_title": {
+            "type": "string",
+            "title": "Current Title"
+          },
+          "core_domain": {
+            "type": "string",
+            "title": "Core Domain"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "headline",
+          "years_experience",
+          "current_title",
+          "core_domain"
+        ],
+        "title": "Summary"
+      },
+      "UploadResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text_source": {
+            "type": "string",
+            "enum": [
+              "pypdf",
+              "ocr"
+            ],
+            "title": "Text Source"
+          },
+          "extracted_chars": {
+            "type": "integer",
+            "title": "Extracted Chars"
+          },
+          "extracted_preview": {
+            "type": "string",
+            "title": "Extracted Preview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text_source",
+          "extracted_chars",
+          "extracted_preview"
+        ],
+        "title": "UploadResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx>=0.28,<1",
-    "mypy>=1.15,<2",
+    "mypy>=1.15,<3",
     "openapi-spec-validator>=0.7.2,<1",
     "pillow>=12,<13",
     "pytest>=8.3,<10",

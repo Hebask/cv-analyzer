@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.env
+.env.*
+**/__pycache__
+**/*.egg-info
+.coverage*
+htmlcov
+tests
+dist
+build
+.local
